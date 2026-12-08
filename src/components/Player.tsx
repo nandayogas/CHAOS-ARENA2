@@ -9,6 +9,7 @@ import { asset } from '../config/assets';
 import { SPAWN_POINTS } from '../game/arenaLayout';
 import { resolveCircle } from '../game/collision';
 import { controls, playerPos } from '../game/controls';
+import { getGame } from '../game/state';
 import { sizeOf, useTileSize } from '../game/tile';
 
 type Anim = 'Idle' | 'Walking_A' | 'Running_A';
@@ -23,7 +24,7 @@ const RADIUS = 0.28; // radius tabrakan pemain, dalam tile
 function findHand(root: Object3D): Object3D | null {
   let found: Object3D | null = null;
   root.traverse((o) => {
-    if (!found && /handslot\.?r\b|hand[_.]?r\b|right.?hand/i.test(o.name)) found = o;
+    if (!found && /handslot\.?r\b|hand[_.]?r\b|right.?hand|^weapon$/i.test(o.name)) found = o;
   });
   return found;
 }
@@ -33,10 +34,13 @@ const JUMP_SFX = new Howl({ src: [asset('audio_sfx/sfx_jump.wav')], volume: 0.5 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
 // Pemain: gerak relatif kamera, lari, lompat, dan tabrakan dengan kotak arena.
-export default function Player({ file }: { file: string }) {
+export default function Player({ file, scale = 1 }: { file: string; scale?: number }) {
   const tile = useTileSize();
   const gltf = useGLTF(asset(file));
-  const height = useMemo(() => sizeOf(gltf.scene).y || tile * 2, [gltf.scene, tile]);
+  const height = useMemo(
+    () => (sizeOf(gltf.scene).y || tile * 2) * scale,
+    [gltf.scene, tile, scale],
+  );
   const hand = useMemo(() => findHand(gltf.scene), [gltf.scene]);
 
   const root = useRef<Group>(null);
@@ -68,8 +72,10 @@ export default function Player({ file }: { file: string }) {
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
     const rx = Math.cos(yaw), rz = -Math.sin(yaw);
 
-    const mx = clamp(controls.strafe, -1, 1);
-    const mz = clamp(controls.forward, -1, 1);
+    // Input dikunci saat pertandingan sudah selesai (VICTORY/DEFEAT).
+    const playing = getGame().phase === 'playing';
+    const mx = playing ? clamp(controls.strafe, -1, 1) : 0;
+    const mz = playing ? clamp(controls.forward, -1, 1) : 0;
     let dx = fx * mz + rx * mx;
     let dz = fz * mz + rz * mx;
     const len = Math.hypot(dx, dz);
@@ -93,7 +99,7 @@ export default function Player({ file }: { file: string }) {
     }
 
     // Lompat: hanya saat di tanah.
-    if (controls.jumpQueued && grounded.current) {
+    if (playing && controls.jumpQueued && grounded.current) {
       vy.current = tile * JUMP_SPEED;
       grounded.current = false;
       JUMP_SFX.play();
@@ -129,7 +135,7 @@ export default function Player({ file }: { file: string }) {
 
   return (
     <group ref={root} position={initPos} rotation={initRot}>
-      <AnimatedModel file={file} anim={anim} />
+      <AnimatedModel file={file} anim={anim} scale={scale} />
       <Blaster bone={hand} height={height} />
     </group>
   );

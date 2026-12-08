@@ -13,6 +13,25 @@ interface Props {
   scale?: number;
 }
 
+// Nama animasi yang dipakai kode -> nama alternatif di model HD (Idle, Run, Attack, Hit, Death).
+// Nama asli tetap dicoba lebih dulu, jadi karakter lama tidak berubah.
+const ANIM_ALIASES: Record<string, string[]> = {
+  Walking_A: ['Run'],
+  Running_A: ['Run'],
+  Idle_Combat: ['Idle'],
+  Walking_D_Skeletons: ['Run', 'Walking_A'],
+  '1H_Ranged_Shoot': ['Attack'],
+  Death_C_Skeletons: ['Death'],
+};
+
+function pickAnim(names: string[], anim: string): string {
+  if (names.includes(anim)) return anim;
+  for (const alt of ANIM_ALIASES[anim] ?? []) {
+    if (names.includes(alt)) return alt;
+  }
+  return names[0];
+}
+
 // Model karakter dengan animasi. Dipakai ulang untuk preview dan adegan.
 export default function AnimatedModel({
   file,
@@ -26,8 +45,7 @@ export default function AnimatedModel({
   const { actions, names } = useAnimations(gltf.animations, group);
 
   useEffect(() => {
-    const name = names.includes(anim) ? anim : names[0];
-    const action = actions[name];
+    const action = actions[pickAnim(names, anim)];
     action?.reset().fadeIn(0.25).play();
     return () => {
       action?.fadeOut(0.25);

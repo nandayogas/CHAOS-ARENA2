@@ -5,7 +5,9 @@ import CharacterSelect, { type Selection } from './components/CharacterSelect';
 import GameScene from './components/GameScene';
 import Controls from './components/Controls';
 import Hud from './components/Hud';
+import MatchEnd from './components/MatchEnd';
 import { DEFAULT_CHARACTER_ID } from './config/characters';
+import { resetGame } from './game/state';
 
 // Masuk arena: coba layar penuh dan kunci landscape. Dipanggil dari klik pengguna.
 function enterLandscape(): void {
@@ -22,11 +24,14 @@ function enterLandscape(): void {
   }
 }
 
-// Alur: menu -> select -> arena. Tahap 9: HUD, landscape otomatis, dan audio.
+// Alur: menu -> select -> arena -> (VICTORY/DEFEAT) -> PLAY AGAIN atau menu.
+// Tahap 10: `round` dinaikkan saat main ulang. Seluruh tampilan arena dipasang ulang
+// (key), jadi NPC, pemain, timer, dan efek suara kembali ke kondisi awal.
 type Screen = 'menu' | 'select' | 'arena';
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('menu');
+  const [round, setRound] = useState(0);
   const [selection, setSelection] = useState<Selection>({
     characterId: DEFAULT_CHARACTER_ID,
     nickname: 'Player',
@@ -41,6 +46,8 @@ export default function App() {
           onConfirm={(sel) => {
             setSelection(sel);
             enterLandscape();
+            resetGame();
+            setRound((r) => r + 1);
             setScreen('arena');
           }}
         />
@@ -50,12 +57,22 @@ export default function App() {
 
   if (screen === 'arena') {
     return (
-      <div className="app arena-app">
+      <div key={round} className="app arena-app">
         <div className="scene">
           <GameScene characterId={selection.characterId} />
         </div>
         <Controls onBack={() => setScreen('select')} />
         <Hud />
+        <MatchEnd
+          onRestart={() => {
+            resetGame();
+            setRound((r) => r + 1);
+          }}
+          onMenu={() => {
+            resetGame();
+            setScreen('menu');
+          }}
+        />
       </div>
     );
   }

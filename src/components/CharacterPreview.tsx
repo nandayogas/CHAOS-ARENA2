@@ -12,7 +12,7 @@ function Turntable({ children }: { children: ReactNode }) {
   return <group ref={group}>{children}</group>;
 }
 
-export default function CharacterPreview({ file }: { file: string }) {
+export default function CharacterPreview({ file, scale = 1 }: { file: string; scale?: number }) {
   return (
     <Canvas camera={{ position: [0, 1.6, 4.5], fov: 40 }} dpr={[1, 2]}>
       <ambientLight intensity={1} />
@@ -20,7 +20,7 @@ export default function CharacterPreview({ file }: { file: string }) {
       <Suspense fallback={null}>
         <Turntable>
           {/* key memaksa model dimuat ulang saat karakter diganti */}
-          <AnimatedModel key={file} file={file} anim="Idle" />
+          <AnimatedModel key={file} file={file} anim="Idle" scale={scale} />
         </Turntable>
       </Suspense>
     </Canvas>

@@ -53,7 +53,7 @@ export default function CharacterSelect({ initial, onBack, onConfirm }: Props) {
           ‹
         </button>
         <div className="preview-box">
-          <CharacterPreview file={character.file} />
+          <CharacterPreview file={character.file} scale={character.scale} />
         </div>
         <button className="arrow" onClick={() => move(1)} aria-label="Karakter berikutnya">
           ›

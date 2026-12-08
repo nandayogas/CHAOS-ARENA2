@@ -1,6 +1,6 @@
 # STATUS
 
-Tahap aktif: **9** (HUD, audio, kontrol mobile, landscape). Tahap 3 sampai 9 perlu verifikasi build dan tampilan.
+Tahap aktif: **10** (menang, kalah, main ulang, aset HD). Tahap 3 sampai 10 perlu verifikasi build dan tampilan.
 
 | Tahap | Status | README |
 |-------|--------|--------|
@@ -13,4 +13,4 @@ Tahap aktif: **9** (HUD, audio, kontrol mobile, landscape). Tahap 3 sampai 9 per
 | 7 | KODE DIBUAT (perlu verifikasi build dan tampilan) | stages/07-tembak-splat-hp.md |
 | 8 | KODE DIBUAT (perlu verifikasi build dan tampilan) | stages/08-ai-npc.md |
 | 9 | KODE DIBUAT (perlu verifikasi build dan tampilan) | stages/09-hud-audio-mobile.md |
-| 10 | BELUM | - |
+| 10 | KODE DIBUAT (perlu verifikasi build dan tampilan; Cyber Knight HD ditambahkan) | stages/10-menang-kalah-restart.md |

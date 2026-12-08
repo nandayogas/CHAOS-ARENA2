@@ -118,6 +118,8 @@ export function stepNpc(index: number, dt: number, tile: number): string {
     me.state = 'ELIMINATED';
     return ANIM.ELIMINATED;
   }
+  // Pertandingan sudah selesai: NPC berhenti dan hanya idle.
+  if (game.phase !== 'playing') return ANIM.IDLE;
 
   const cfg = DIFF[game.difficulty];
   me.cooldown = Math.max(0, me.cooldown - dt);

@@ -142,7 +142,7 @@ export default function Combat() {
     const step = Math.min(dt, 0.05);
     cooldown.current = Math.max(0, cooldown.current - step);
 
-    if (controls.shootHeld && cooldown.current <= 0) {
+    if (controls.shootHeld && cooldown.current <= 0 && getGame().phase === 'playing') {
       fire();
       cooldown.current = FIRE_COOLDOWN;
     }

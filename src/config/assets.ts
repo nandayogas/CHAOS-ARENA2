@@ -11,4 +11,6 @@ export const CHARACTERS = {
   skeletonMinion: 'characters_skeletons/Skeleton_Minion.glb',
   skeletonMage: 'characters_skeletons/Skeleton_Mage.glb',
   skeletonRogue: 'characters_skeletons/Skeleton_Rogue.glb',
+  // Aset HD (Tahap 10). Tersedia di public/assets/hd/.
+  cyberKnightHd: 'hd/characters/player_cyber_knight_hd.glb',
 } as const;

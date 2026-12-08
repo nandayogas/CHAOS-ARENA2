@@ -8,8 +8,8 @@ import Player from './Player';
 import { PLAYABLE_CHARACTERS } from '../config/characters';
 
 export default function GameScene({ characterId }: { characterId: string }) {
-  const playerFile =
-    PLAYABLE_CHARACTERS.find((c) => c.id === characterId)?.file ?? PLAYABLE_CHARACTERS[0].file;
+  const character =
+    PLAYABLE_CHARACTERS.find((c) => c.id === characterId) ?? PLAYABLE_CHARACTERS[0];
 
   return (
     <Canvas camera={{ position: [0, 8, 12], fov: 55 }} dpr={[1, 2]}>
@@ -19,7 +19,7 @@ export default function GameScene({ characterId }: { characterId: string }) {
       <Suspense fallback={null}>
         <Arena />
         <Npcs />
-        <Player file={playerFile} />
+        <Player file={character.file} scale={character.scale ?? 1} />
         <FollowCamera />
         <Combat />
       </Suspense>
