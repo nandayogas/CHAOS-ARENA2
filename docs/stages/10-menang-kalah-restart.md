@@ -47,3 +47,6 @@ Tahap 10 sudah selesai di kode. Langkah yang tersisa:
 - `Controls.tsx` dan `index.css`: tombol TEMBAK dan LOMPAT memakai ikon `icon_shoot.svg` dan `icon_jump.svg`.
 
 Belum dikerjakan: karakter chibi (Tahap B/C), kastil berwarna dan banner, dinding berwarna.
+
+## Tambahan: dinding dan kastil berwarna (Tahap A lanjutan)
+- `Arena.tsx`: fungsi `tintScene` mewarnai material model tanpa mengubah objek lain. Dinding per sisi: utara pink, selatan biru, barat kuning, timur hijau. Kastil latar ungu-keabuan.
