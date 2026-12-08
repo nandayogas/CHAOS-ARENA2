@@ -1,6 +1,6 @@
 # Tahap 2 — Setup Proyek & Repo GitHub
 
-Status: SCAFFOLD DIBUAT (belum diverifikasi `npm install` / `npm run build`)
+Status: SELESAI untuk build (`npm run build` berhasil di Termux, 31 modul, output dist). Deploy menunggu Pages diset ke GitHub Actions.
 
 ## Yang dikerjakan
 - `package.json` dengan dependensi: React 18, Three 0.160, R3F 8, Drei 9, Rapier (`@react-three/rapier` 1.4), GSAP, Howler, TypeScript, Vite 5.
