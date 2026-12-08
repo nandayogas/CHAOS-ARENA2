@@ -1,6 +1,8 @@
 # Tahap 3 — Main Menu & Latar Arena 3D
 
-Status: KODE DIBUAT (belum diverifikasi `npm run build` atau dilihat di browser)
+Status: BUILD BERHASIL (`npm run build` exit 0 di Termux). Tampilan di browser belum dicek.
+
+Catatan: perlu file `src/vite-env.d.ts` (`/// <reference types="vite/client" />`) agar TypeScript mengenali `import.meta.env`. File ini sudah ditambahkan.
 
 ## Yang dikerjakan
 - `public/assets/`: salinan semua folder aset dari ZIP (arena_medieval_tiles, arena_castle_props, arena_prototype_blocks, characters_adventurers, characters_skeletons, weapons_and_tools, textures_splatter, audio_sfx, ui_icons). Total ±60 MB, dipakai langsung dari URL.
