@@ -7,6 +7,10 @@ const JOY_RADIUS = 56;
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 const stop = (e: ReactPointerEvent<HTMLElement>) => e.stopPropagation();
 
+// Saat layar diputar otomatis (portrait dengan CSS), koordinat sentuhan ikut diputar.
+const toLocal = (dx: number, dy: number): [number, number] =>
+  window.matchMedia('(orientation: portrait)').matches ? [dy, -dx] : [dx, dy];
+
 // Gabungkan input keyboard dan joystick ke status kontrol.
 function applyAxes(keys: Set<string>, joy: { f: number; s: number }) {
   const kf =
@@ -64,8 +68,7 @@ export default function Controls({ onBack }: { onBack: () => void }) {
   }, []);
 
   const moveJoy = (x: number, y: number) => {
-    const dx = x - joyCenter.current.x;
-    const dy = y - joyCenter.current.y;
+    const [dx, dy] = toLocal(x - joyCenter.current.x, y - joyCenter.current.y);
     const s = clamp(dx / JOY_RADIUS, -1, 1);
     const f = clamp(-dy / JOY_RADIUS, -1, 1);
     joy.current = { f, s };
@@ -107,8 +110,7 @@ export default function Controls({ onBack }: { onBack: () => void }) {
 
   const onLookMove = (e: ReactPointerEvent<HTMLElement>) => {
     if (e.pointerId !== lookPointer.current) return;
-    const dx = e.clientX - lookLast.current.x;
-    const dy = e.clientY - lookLast.current.y;
+    const [dx, dy] = toLocal(e.clientX - lookLast.current.x, e.clientY - lookLast.current.y);
     lookLast.current = { x: e.clientX, y: e.clientY };
     controls.yaw -= dx * 0.008;
     controls.pitch = clamp(controls.pitch - dy * 0.005, 0.1, 1.1);
@@ -130,7 +132,9 @@ export default function Controls({ onBack }: { onBack: () => void }) {
         <button className="btn ctrl-back" onPointerDown={stop} onClick={onBack}>
           KEMBALI
         </button>
-        <span className="hud-note">Tahap 8: musuh aktif. Tahan TEMBAK (atau F).</span>
+        <button className="btn diff-btn" onPointerDown={stop} onClick={cycleDifficulty}>
+          KESULITAN: {game.difficulty.toUpperCase()}
+        </button>
       </div>
 
       <div
@@ -141,16 +145,6 @@ export default function Controls({ onBack }: { onBack: () => void }) {
         onPointerCancel={onJoyUp}
       >
         <div className="ctrl-knob" ref={knob} />
-      </div>
-
-      <div className="hp-wrap">
-        <div className="hp-bar">
-          <div className="hp-fill" style={{ width: `${game.playerHp}%` }} />
-        </div>
-        <span className="hud-note">NPC tersisa: {game.npcHp.filter((h) => h > 0).length}/4</span>
-        <button className="btn diff-btn" onPointerDown={stop} onClick={cycleDifficulty}>
-          KESULITAN: {game.difficulty.toUpperCase()}
-        </button>
       </div>
 
       <div className="ctrl-actions">

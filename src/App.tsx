@@ -4,9 +4,25 @@ import MainMenu from './components/MainMenu';
 import CharacterSelect, { type Selection } from './components/CharacterSelect';
 import GameScene from './components/GameScene';
 import Controls from './components/Controls';
+import Hud from './components/Hud';
 import { DEFAULT_CHARACTER_ID } from './config/characters';
 
-// Alur: menu -> select -> arena. Tahap 6: pemain bergerak dan kamera aktif. Tembak menyusul di Tahap 7.
+// Masuk arena: coba layar penuh dan kunci landscape. Dipanggil dari klik pengguna.
+function enterLandscape(): void {
+  try {
+    void document.documentElement.requestFullscreen?.()?.catch(() => {});
+  } catch {
+    /* abaikan jika tidak didukung */
+  }
+  const orientation = screen.orientation as unknown as { lock?: (type: string) => Promise<void> } | undefined;
+  try {
+    void orientation?.lock?.('landscape')?.catch(() => {});
+  } catch {
+    /* abaikan jika tidak didukung */
+  }
+}
+
+// Alur: menu -> select -> arena. Tahap 9: HUD, landscape otomatis, dan audio.
 type Screen = 'menu' | 'select' | 'arena';
 
 export default function App() {
@@ -24,6 +40,7 @@ export default function App() {
           onBack={() => setScreen('menu')}
           onConfirm={(sel) => {
             setSelection(sel);
+            enterLandscape();
             setScreen('arena');
           }}
         />
@@ -33,11 +50,12 @@ export default function App() {
 
   if (screen === 'arena') {
     return (
-      <div className="app">
+      <div className="app arena-app">
         <div className="scene">
           <GameScene characterId={selection.characterId} />
         </div>
         <Controls onBack={() => setScreen('select')} />
+        <Hud />
       </div>
     );
   }

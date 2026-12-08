@@ -14,6 +14,7 @@ import { useTileSize } from '../game/tile';
 
 const SHOOT_SFX = new Howl({ src: [asset('audio_sfx/sfx_shoot.wav')], volume: 0.5 });
 const HIT_SFX = new Howl({ src: [asset('audio_sfx/sfx_splat_hit.wav')], volume: 0.6 });
+const KO_SFX = new Howl({ src: [asset('audio_sfx/sfx_ko.wav')], volume: 0.7 });
 const SPLAT_PATHS = [
   'splat_decal_01.png',
   'splat_decal_02.png',
@@ -121,6 +122,7 @@ export default function Combat() {
       if (s.pos.distanceTo(tmp.current) < tile * NPC_RADIUS) {
         damageNpc(i, s.damage);
         HIT_SFX.play();
+        if (getGame().npcHp[i] <= 0) KO_SFX.play();
         spawnSplat(s.pos, tmpNormal.current);
         return true;
       }

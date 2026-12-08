@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import type { Group, Object3D } from 'three';
+import { Howl } from 'howler';
 import AnimatedModel from './AnimatedModel';
 import Blaster from './Blaster';
 import { asset } from '../config/assets';
@@ -26,6 +27,8 @@ function findHand(root: Object3D): Object3D | null {
   });
   return found;
 }
+
+const JUMP_SFX = new Howl({ src: [asset('audio_sfx/sfx_jump.wav')], volume: 0.5 });
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
@@ -93,6 +96,7 @@ export default function Player({ file }: { file: string }) {
     if (controls.jumpQueued && grounded.current) {
       vy.current = tile * JUMP_SPEED;
       grounded.current = false;
+      JUMP_SFX.play();
     }
     controls.jumpQueued = false;
     if (!grounded.current) {

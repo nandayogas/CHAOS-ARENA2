@@ -1,6 +1,6 @@
 # STATUS
 
-Tahap aktif: **8** (AI NPC). Tahap 3 sampai 8 perlu verifikasi build dan tampilan.
+Tahap aktif: **9** (HUD, audio, kontrol mobile, landscape). Tahap 3 sampai 9 perlu verifikasi build dan tampilan.
 
 | Tahap | Status | README |
 |-------|--------|--------|
@@ -12,5 +12,5 @@ Tahap aktif: **8** (AI NPC). Tahap 3 sampai 8 perlu verifikasi build dan tampila
 | 6 | KODE DIBUAT (sudah dicek di HP, gerak dan kamera jalan) | stages/06-karakter-gerak-kamera.md |
 | 7 | KODE DIBUAT (perlu verifikasi build dan tampilan) | stages/07-tembak-splat-hp.md |
 | 8 | KODE DIBUAT (perlu verifikasi build dan tampilan) | stages/08-ai-npc.md |
-| 9 | BELUM | - |
+| 9 | KODE DIBUAT (perlu verifikasi build dan tampilan) | stages/09-hud-audio-mobile.md |
 | 10 | BELUM | - |
