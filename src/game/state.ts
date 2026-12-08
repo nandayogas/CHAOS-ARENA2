@@ -1,16 +1,25 @@
 import { useSyncExternalStore } from 'react';
 
-// Status permainan: HP pemain dan HP tiap NPC. Satu sumber kebenaran untuk HUD dan NPC.
+// Status permainan: HP pemain, HP tiap NPC, dan tingkat kesulitan. Sumber kebenaran untuk HUD dan AI.
 export const MAX_HP = 100;
-export const SHOT_DAMAGE = 25; // 4 tembakan untuk eliminasi
+export const SHOT_DAMAGE = 25; // 4 tembakan pemain untuk eliminasi NPC
 export const NPC_COUNT = 4;
+
+export type Difficulty = 'easy' | 'normal' | 'hard';
+const ORDER: Difficulty[] = ['easy', 'normal', 'hard'];
 
 export interface GameState {
   playerHp: number;
   npcHp: number[];
+  difficulty: Difficulty;
 }
 
-const initial = (): GameState => ({ playerHp: MAX_HP, npcHp: Array(NPC_COUNT).fill(MAX_HP) });
+let difficulty: Difficulty = 'normal'; // dipertahankan saat main ulang
+const initial = (): GameState => ({
+  playerHp: MAX_HP,
+  npcHp: Array(NPC_COUNT).fill(MAX_HP),
+  difficulty,
+});
 let state: GameState = initial();
 const listeners = new Set<() => void>();
 
@@ -36,6 +45,18 @@ export function damageNpc(index: number, amount: number): void {
   const npcHp = [...state.npcHp];
   npcHp[index] = Math.max(0, npcHp[index] - amount);
   state = { ...state, npcHp };
+  emit();
+}
+
+export function damagePlayer(amount: number): void {
+  if (state.playerHp <= 0) return;
+  state = { ...state, playerHp: Math.max(0, state.playerHp - amount) };
+  emit();
+}
+
+export function cycleDifficulty(): void {
+  difficulty = ORDER[(ORDER.indexOf(difficulty) + 1) % ORDER.length];
+  state = { ...state, difficulty };
   emit();
 }
 

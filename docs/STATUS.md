@@ -1,6 +1,6 @@
 # STATUS
 
-Tahap aktif: **7** (Tembak, peluru, splat, HP, eliminasi). Tahap 3 sampai 7 perlu verifikasi build dan tampilan.
+Tahap aktif: **8** (AI NPC). Tahap 3 sampai 8 perlu verifikasi build dan tampilan.
 
 | Tahap | Status | README |
 |-------|--------|--------|
@@ -11,6 +11,6 @@ Tahap aktif: **7** (Tembak, peluru, splat, HP, eliminasi). Tahap 3 sampai 7 perl
 | 5 | KODE DIBUAT (perlu verifikasi build dan tampilan) | stages/05-arena-3d.md |
 | 6 | KODE DIBUAT (sudah dicek di HP, gerak dan kamera jalan) | stages/06-karakter-gerak-kamera.md |
 | 7 | KODE DIBUAT (perlu verifikasi build dan tampilan) | stages/07-tembak-splat-hp.md |
-| 8 | BELUM | - |
+| 8 | KODE DIBUAT (perlu verifikasi build dan tampilan) | stages/08-ai-npc.md |
 | 9 | BELUM | - |
 | 10 | BELUM | - |

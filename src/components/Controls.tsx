@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { controls, resetControls } from '../game/controls';
-import { resetGame, useGame } from '../game/state';
+import { cycleDifficulty, resetGame, useGame } from '../game/state';
 
 const JOY_RADIUS = 56;
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
@@ -130,7 +130,7 @@ export default function Controls({ onBack }: { onBack: () => void }) {
         <button className="btn ctrl-back" onPointerDown={stop} onClick={onBack}>
           KEMBALI
         </button>
-        <span className="hud-note">Tahap 7: tembak, splat cat, damage. Tahan TEMBAK (atau F).</span>
+        <span className="hud-note">Tahap 8: musuh aktif. Tahan TEMBAK (atau F).</span>
       </div>
 
       <div
@@ -148,6 +148,9 @@ export default function Controls({ onBack }: { onBack: () => void }) {
           <div className="hp-fill" style={{ width: `${game.playerHp}%` }} />
         </div>
         <span className="hud-note">NPC tersisa: {game.npcHp.filter((h) => h > 0).length}/4</span>
+        <button className="btn diff-btn" onPointerDown={stop} onClick={cycleDifficulty}>
+          KESULITAN: {game.difficulty.toUpperCase()}
+        </button>
       </div>
 
       <div className="ctrl-actions">

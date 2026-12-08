@@ -5,11 +5,11 @@ import { Howl } from 'howler';
 import { Vector3 } from 'three';
 import type { Mesh, MeshBasicMaterial } from 'three';
 import { asset } from '../config/assets';
-import { SPAWN_POINTS } from '../game/arenaLayout';
 import { getBoxes } from '../game/collision';
-import { rig } from '../game/combat';
-import { controls } from '../game/controls';
-import { damageNpc, getGame, NPC_COUNT, SHOT_DAMAGE } from '../game/state';
+import { rig, shotQueue } from '../game/combat';
+import { controls, playerPos } from '../game/controls';
+import { npcs } from '../game/npc';
+import { damageNpc, damagePlayer, getGame, NPC_COUNT, SHOT_DAMAGE } from '../game/state';
 import { useTileSize } from '../game/tile';
 
 const SHOOT_SFX = new Howl({ src: [asset('audio_sfx/sfx_shoot.wav')], volume: 0.5 });
@@ -22,13 +22,14 @@ const SPLAT_PATHS = [
 ].map((f) => asset(`textures_splatter/${f}`));
 
 const PAINT_COLORS = ['#ff4fa3', '#3bd3ff', '#8cff3b', '#ffd400'];
-const SHOT_POOL = 16;
+const SHOT_POOL = 24;
 const SPLAT_POOL = 24;
 const SHOT_SPEED = 18; // tile per detik
 const SHOT_LIFE = 1.5; // detik
 const SPLAT_LIFE = 8; // detik
 const FIRE_COOLDOWN = 0.25; // detik
-const NPC_RADIUS = 0.45; // dalam tile
+const NPC_RADIUS = 0.45; // tile
+const PLAYER_RADIUS = 0.35; // tile
 const UP = new Vector3(0, 1, 0);
 
 interface Shot {
@@ -36,6 +37,8 @@ interface Shot {
   vel: Vector3;
   life: number;
   active: boolean;
+  owner: number;
+  damage: number;
 }
 
 interface Splat {
@@ -45,14 +48,21 @@ interface Splat {
   active: boolean;
 }
 
-// Menembak, peluru, splat cat di dinding, lantai, dan NPC, serta damage ke NPC.
+// Peluru pemain dan NPC, splat cat, damage, dan eliminasi.
 export default function Combat() {
   const tile = useTileSize();
   const { camera } = useThree();
   const textures = useTexture(SPLAT_PATHS);
 
   const shots = useRef<Shot[]>(
-    Array.from({ length: SHOT_POOL }, () => ({ pos: new Vector3(), vel: new Vector3(), life: 0, active: false })),
+    Array.from({ length: SHOT_POOL }, () => ({
+      pos: new Vector3(),
+      vel: new Vector3(),
+      life: 0,
+      active: false,
+      owner: -1,
+      damage: 0,
+    })),
   );
   const splats = useRef<Splat[]>(
     Array.from({ length: SPLAT_POOL }, () => ({
@@ -80,31 +90,69 @@ export default function Combat() {
     s.active = true;
   };
 
+  const spawnShot = (pos: Vector3, direction: Vector3, owner: number, damage: number) => {
+    const s = shots.current[nextShot.current];
+    nextShot.current = (nextShot.current + 1) % SHOT_POOL;
+    s.pos.copy(pos);
+    s.vel.copy(direction).normalize().multiplyScalar(tile * SHOT_SPEED);
+    s.life = SHOT_LIFE;
+    s.active = true;
+    s.owner = owner;
+    s.damage = damage;
+    return s;
+  };
+
   const fire = () => {
     const muzzle = rig.muzzle;
     if (!muzzle) return;
     camera.getWorldDirection(dir.current); // arah bidik = arah pandang kamera
-    const s = shots.current[nextShot.current];
-    nextShot.current = (nextShot.current + 1) % SHOT_POOL;
-    muzzle.getWorldPosition(s.pos);
-    s.vel.copy(dir.current).multiplyScalar(tile * SHOT_SPEED);
-    s.life = SHOT_LIFE;
-    s.active = true;
+    const origin = new Vector3();
+    muzzle.getWorldPosition(origin);
+    spawnShot(origin, dir.current, -1, SHOT_DAMAGE);
     SHOOT_SFX.play();
+  };
+
+  // Cek peluru terhadap NPC dan pemain. Mengembalikan true jika peluru mengenai sesuatu.
+  const hitTargets = (s: Shot): boolean => {
+    const game = getGame();
+    for (let i = 0; i < NPC_COUNT; i++) {
+      if (i === s.owner || game.npcHp[i] <= 0 || !npcs[i]) continue;
+      tmp.current.set(npcs[i].pos.x, tile * 0.9, npcs[i].pos.z);
+      if (s.pos.distanceTo(tmp.current) < tile * NPC_RADIUS) {
+        damageNpc(i, s.damage);
+        HIT_SFX.play();
+        spawnSplat(s.pos, tmpNormal.current);
+        return true;
+      }
+    }
+    if (s.owner !== -1 && game.playerHp > 0) {
+      tmp.current.set(playerPos.x, playerPos.y + tile * 0.9, playerPos.z);
+      if (s.pos.distanceTo(tmp.current) < tile * PLAYER_RADIUS) {
+        damagePlayer(s.damage);
+        HIT_SFX.play();
+        return true;
+      }
+    }
+    return false;
   };
 
   useFrame((_, dt) => {
     const step = Math.min(dt, 0.05);
     cooldown.current = Math.max(0, cooldown.current - step);
 
-    // Tembak: tekan TEMBAK atau tahan (F di keyboard) untuk tembakan beruntun.
     if (controls.shootHeld && cooldown.current <= 0) {
       fire();
       cooldown.current = FIRE_COOLDOWN;
     }
 
+    // Tembakan NPC dari antrean.
+    for (;;) {
+      const r = shotQueue.shift();
+      if (!r) break;
+      spawnShot(r.pos, r.dir, r.owner, r.damage);
+    }
+
     const boxes = getBoxes();
-    const game = getGame();
 
     for (const s of shots.current) {
       if (!s.active) continue;
@@ -121,31 +169,14 @@ export default function Combat() {
         spawnSplat(s.pos, UP);
         done = true;
       }
-
-      if (!done) {
-        for (let i = 0; i < NPC_COUNT; i++) {
-          if (game.npcHp[i] <= 0) continue;
-          const [sx, sz] = SPAWN_POINTS[i + 1];
-          tmp.current.set(sx * tile, tile * 0.9, sz * tile);
-          if (s.pos.distanceTo(tmp.current) < tile * NPC_RADIUS) {
-            damageNpc(i, SHOT_DAMAGE);
-            HIT_SFX.play();
-            spawnSplat(s.pos, tmpNormal.current);
-            done = true;
-            break;
-          }
-        }
-      }
-
+      if (!done && hitTargets(s)) done = true;
       if (!done && boxes.some((b) => b.containsPoint(s.pos))) {
         spawnSplat(s.pos, tmpNormal.current);
         done = true;
       }
-
       if (done) s.active = false;
     }
 
-    // Perbarui mesh peluru.
     shots.current.forEach((s, i) => {
       const m = shotMeshes.current[i];
       if (!m) return;
@@ -153,7 +184,6 @@ export default function Combat() {
       if (s.active) m.position.copy(s.pos);
     });
 
-    // Perbarui splat: tempel di permukaan dan memudar setelah beberapa detik.
     splats.current.forEach((s, i) => {
       const m = splatMeshes.current[i];
       if (!m) return;
