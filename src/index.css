@@ -104,3 +104,15 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background
 .ctrl-btn:active { transform: translateY(3px); }
 .ctrl-btn.jump { background: rgba(255, 212, 0, 0.9); color: #2a1e00; box-shadow: 0 5px 0 #b38f00; }
 .ctrl-btn.sprint { width: 70px; height: 70px; }
+
+/* Tahap 7: HP, tombol tembak */
+.hp-wrap {
+  position: absolute; top: calc(env(safe-area-inset-top, 0px) + 96px); right: 12px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none;
+}
+.hp-bar {
+  width: 170px; height: 18px; border-radius: 10px; overflow: hidden;
+  background: rgba(20, 24, 48, 0.6); border: 2px solid #fff;
+}
+.hp-fill { height: 100%; background: linear-gradient(90deg, #6dff5a, #2fd13a); transition: width 0.2s; }
+.ctrl-btn.shoot { width: 78px; height: 78px; background: rgba(255, 79, 163, 0.92); box-shadow: 0 5px 0 #a0205f; }

@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { createPortal } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import type { Object3D } from 'three';
 import { asset } from '../config/assets';
+import { rig } from '../game/combat';
 import { sizeOf } from '../game/tile';
 
 const BLASTER_FILE = 'weapons_and_tools/blaster_paint.glb';
@@ -21,6 +22,13 @@ export default function Blaster({ bone, height }: { bone: Object3D | null; heigh
     const longest = Math.max(s.x, s.y, s.z) || 1;
     return (height * 0.3) / longest;
   }, [gltf.scene, height]);
+
+  useEffect(() => {
+    rig.muzzle = scene.getObjectByName('Muzzle_Point') ?? scene;
+    return () => {
+      rig.muzzle = null;
+    };
+  }, [scene]);
 
   const gun = (
     <group position={HAND_OFFSET} rotation={HAND_ROT}>

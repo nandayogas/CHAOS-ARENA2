@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { controls, resetControls } from '../game/controls';
+import { resetGame, useGame } from '../game/state';
 
 const JOY_RADIUS = 56;
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
@@ -26,16 +27,23 @@ export default function Controls({ onBack }: { onBack: () => void }) {
   const joyCenter = useRef({ x: 0, y: 0 });
   const lookPointer = useRef<number | null>(null);
   const lookLast = useRef({ x: 0, y: 0 });
+  const game = useGame();
+
+  useEffect(() => {
+    resetGame();
+  }, []);
 
   // Keyboard di PC.
   useEffect(() => {
     const onDown = (e: KeyboardEvent) => {
       if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
       if (e.code === 'Space' && !e.repeat) controls.jumpQueued = true;
+      if (e.code === 'KeyF') controls.shootHeld = true;
       keys.current.add(e.code);
       applyAxes(keys.current, joy.current);
     };
     const onUp = (e: KeyboardEvent) => {
+      if (e.code === 'KeyF') controls.shootHeld = false;
       keys.current.delete(e.code);
       applyAxes(keys.current, joy.current);
     };
@@ -122,7 +130,7 @@ export default function Controls({ onBack }: { onBack: () => void }) {
         <button className="btn ctrl-back" onPointerDown={stop} onClick={onBack}>
           KEMBALI
         </button>
-        <span className="hud-note">Tahap 6: gerak, lari, lompat, kamera. Tembak belum aktif.</span>
+        <span className="hud-note">Tahap 7: tembak, splat cat, damage. Tahan TEMBAK (atau F).</span>
       </div>
 
       <div
@@ -135,7 +143,30 @@ export default function Controls({ onBack }: { onBack: () => void }) {
         <div className="ctrl-knob" ref={knob} />
       </div>
 
+      <div className="hp-wrap">
+        <div className="hp-bar">
+          <div className="hp-fill" style={{ width: `${game.playerHp}%` }} />
+        </div>
+        <span className="hud-note">NPC tersisa: {game.npcHp.filter((h) => h > 0).length}/4</span>
+      </div>
+
       <div className="ctrl-actions">
+        <button
+          className="ctrl-btn shoot"
+          onPointerDown={(e) => {
+            stop(e);
+            controls.shootHeld = true;
+          }}
+          onPointerUp={(e) => {
+            stop(e);
+            controls.shootHeld = false;
+          }}
+          onPointerCancel={() => {
+            controls.shootHeld = false;
+          }}
+        >
+          TEMBAK
+        </button>
         <button
           className="ctrl-btn sprint"
           onPointerDown={(e) => {

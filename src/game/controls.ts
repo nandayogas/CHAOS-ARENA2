@@ -6,6 +6,7 @@ export const controls = {
   sprintKey: false, // Shift di keyboard
   sprintBtn: false, // tombol LARI di layar
   jumpQueued: false, // diset saat lompat ditekan, dikonsumsi pemain
+  shootHeld: false, // true saat tombol TEMBAK atau F ditahan
   yaw: 0, // arah kamera di bidang XZ
   pitch: 0.22, // sudut kamera naik-turun (radian)
 };
@@ -19,4 +20,5 @@ export function resetControls(): void {
   controls.sprintKey = false;
   controls.sprintBtn = false;
   controls.jumpQueued = false;
+  controls.shootHeld = false;
 }
