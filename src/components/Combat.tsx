@@ -24,10 +24,10 @@ const SPLAT_PATHS = [
 
 const PAINT_COLORS = ['#ff4fa3', '#3bd3ff', '#8cff3b', '#ffd400'];
 const SHOT_POOL = 24;
-const SPLAT_POOL = 24;
+const SPLAT_POOL = 48;
 const SHOT_SPEED = 18; // tile per detik
 const SHOT_LIFE = 1.5; // detik
-const SPLAT_LIFE = 8; // detik
+const SPLAT_LIFE = 30; // detik, cat bertahan lebih lama
 const FIRE_COOLDOWN = 0.25; // detik
 const NPC_RADIUS = 0.45; // tile
 const PLAYER_RADIUS = 0.35; // tile
@@ -197,7 +197,7 @@ export default function Combat() {
       if (s.active) {
         m.position.copy(s.pos).addScaledVector(s.normal, tile * 0.02);
         m.lookAt(m.position.clone().add(s.normal));
-        (m.material as MeshBasicMaterial).opacity = Math.min(1, s.life);
+        (m.material as MeshBasicMaterial).opacity = Math.min(1, s.life / 3); // memudar 3 detik terakhir
       }
     });
   });

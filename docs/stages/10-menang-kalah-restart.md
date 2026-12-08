@@ -39,3 +39,11 @@ Tahap 10 sudah selesai di kode. Langkah yang tersisa:
 2. Uji di HP dan browser: menang, kalah karena HP, kalah karena waktu habis, seri, dan PLAY AGAIN berkali-kali.
 3. Putuskan aset HD mana yang dipasang berikutnya (lihat daftar di atas).
 4. Deploy final ke GitHub Pages, lalu tandai tahap 10 SELESAI di `STATUS.md`.
+
+## Tambahan: visual gaya referensi (Tahap A)
+- `GameScene.tsx`: langit `Sky` dari drei, kabut ringan, cahaya hemisfer dan matahari hangat.
+- `PaintDecor.tsx` (baru): 60 percikan cat di lantai dengan susunan tetap (seed).
+- `Combat.tsx`: 48 slot splat, cat bertahan 30 detik dan memudar 3 detik terakhir.
+- `Controls.tsx` dan `index.css`: tombol TEMBAK dan LOMPAT memakai ikon `icon_shoot.svg` dan `icon_jump.svg`.
+
+Belum dikerjakan: karakter chibi (Tahap B/C), kastil berwarna dan banner, dinding berwarna.

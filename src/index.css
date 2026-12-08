@@ -102,6 +102,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background
   background: rgba(59, 74, 143, 0.85); box-shadow: 0 5px 0 #222b5c;
 }
 .ctrl-btn:active { transform: translateY(3px); }
+.ctrl-btn img { width: 46%; height: 46%; pointer-events: none; filter: brightness(0) invert(1); }
 .ctrl-btn.jump { background: rgba(255, 212, 0, 0.9); color: #2a1e00; box-shadow: 0 5px 0 #b38f00; }
 .ctrl-btn.sprint { width: 70px; height: 70px; }
 

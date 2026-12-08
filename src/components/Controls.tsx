@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { asset } from '../config/assets';
 import { controls, resetControls } from '../game/controls';
 import { cycleDifficulty, resetGame, useGame } from '../game/state';
 
@@ -162,7 +163,7 @@ export default function Controls({ onBack }: { onBack: () => void }) {
             controls.shootHeld = false;
           }}
         >
-          TEMBAK
+          <img src={asset('ui_icons/icon_shoot.svg')} alt="TEMBAK" />
         </button>
         <button
           className="ctrl-btn sprint"
@@ -188,7 +189,7 @@ export default function Controls({ onBack }: { onBack: () => void }) {
             controls.jumpQueued = true;
           }}
         >
-          LOMPAT
+          <img src={asset('ui_icons/icon_jump.svg')} alt="LOMPAT" />
         </button>
       </div>
     </div>
