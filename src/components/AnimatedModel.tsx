@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { enableShadows } from '../game/render';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import type { Group } from 'three';
 import { asset } from '../config/assets';
@@ -43,6 +44,10 @@ export default function AnimatedModel({
   const gltf = useGLTF(asset(file));
   const group = useRef<Group>(null);
   const { actions, names } = useAnimations(gltf.animations, group);
+
+  useEffect(() => {
+    enableShadows(gltf.scene, true);
+  }, [gltf.scene]);
 
   useEffect(() => {
     const action = actions[pickAnim(names, anim)];

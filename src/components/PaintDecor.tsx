@@ -7,7 +7,7 @@ import { useTileSize } from '../game/tile';
 // Percikan cat di lantai arena (Tahap 10: gaya lebih cerah seperti referensi).
 const PAINT = ['#ff4fa3', '#3bd3ff', '#8cff3b', '#ffd400', '#b26bff'];
 const PATHS = [1, 2, 3, 4].map((i) => asset(`textures_splatter/splat_decal_0${i}.png`));
-const COUNT = 60;
+const COUNT = 80;
 
 // Generator acak dengan seed tetap, supaya susunan percikan sama setiap kali dibuka.
 function seeded(seed: number): () => number {
@@ -29,7 +29,7 @@ export default function PaintDecor() {
       x: (r() * 2 - 1) * lim,
       z: (r() * 2 - 1) * lim,
       rot: r() * Math.PI * 2,
-      size: tile * (0.6 + r() * 0.9),
+      size: tile * (0.9 + r() * 1.1),
       tex: Math.floor(r() * textures.length),
       color: PAINT[i % PAINT.length],
     }));
@@ -47,6 +47,7 @@ export default function PaintDecor() {
             depthWrite={false}
             polygonOffset
             polygonOffsetFactor={-1}
+            toneMapped={false}
           />
         </mesh>
       ))}

@@ -4,6 +4,7 @@ import { Box3, type Mesh, type MeshStandardMaterial, type Object3D } from 'three
 import type { Group } from 'three';
 import { asset } from '../config/assets';
 import { registerBox, unregisterBox } from '../game/collision';
+import { enableShadows } from '../game/render';
 import { sizeOf, useTileSize, FLOOR_FILE } from '../game/tile';
 import { ARENA_HALF, CASTLE_FILE, OBSTACLES, WALL_FILE } from '../game/arenaLayout';
 
@@ -41,8 +42,9 @@ function Prop({ id, file, x, z, tile, rot = 0, scale = 1, solid = true, tint }: 
   const scene = useMemo(() => {
     const s = gltf.scene.clone();
     if (tint) tintScene(s, tint);
+    enableShadows(s, solid);
     return s;
-  }, [gltf.scene, tint]);
+  }, [gltf.scene, tint, solid]);
   const ref = useRef<Group>(null);
 
   useEffect(() => {
@@ -77,6 +79,7 @@ export default function Arena() {
   const castleScene = useMemo(() => {
     const s = castle.scene.clone();
     tintScene(s, '#c7b8f0');
+    enableShadows(s, true);
     return s;
   }, [castle.scene]);
 
@@ -84,7 +87,7 @@ export default function Arena() {
   const span = range(-ARENA_HALF, ARENA_HALF);
 
   // Warna tiap sisi dinding (Tahap 10: dinding berwarna seperti referensi).
-  const TINT = { n: '#ffb3d9', s: '#9fe3ff', w: '#fff19a', e: '#b8f5a0' };
+  const TINT = { n: '#ffd1ea', s: '#cdf3ff', w: '#fff6b0', e: '#d6ffc2' };
   const walls: { id: string; x: number; z: number; rot: number; tint: string }[] = [];
   for (const i of span) {
     // Celah 1 tile di tengah sisi utara sebagai gerbang.
@@ -98,7 +101,7 @@ export default function Arena() {
     <group>
       {span.flatMap((x) =>
         span.map((z) => (
-          <Prop key={`floor_${x}_${z}`} id={`floor_${x}_${z}`} file={FLOOR_FILE} x={x} z={z} tile={tile} solid={false} />
+          <Prop key={`floor_${x}_${z}`} id={`floor_${x}_${z}`} file={FLOOR_FILE} x={x} z={z} tile={tile} solid={false} tint="#f4e6d0" />
         )),
       )}
 

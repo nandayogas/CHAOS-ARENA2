@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { ACESFilmicToneMapping } from 'three';
 import { Sky } from '@react-three/drei';
 import Arena from './Arena';
 import Combat from './Combat';
@@ -15,13 +16,28 @@ export default function GameScene({ characterId }: { characterId: string }) {
     PLAYABLE_CHARACTERS.find((c) => c.id === characterId) ?? PLAYABLE_CHARACTERS[0];
 
   return (
-    <Canvas camera={{ position: [0, 8, 12], fov: 55 }} dpr={[1, 2]}>
+    <Canvas
+      camera={{ position: [0, 8, 12], fov: 55 }}
+      dpr={[1, 2]}
+      shadows
+      gl={{ toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
+    >
       <color attach="background" args={['#8fd3ff']} />
-      <fog attach="fog" args={['#cdeeff', 26, 70]} />
+      <fog attach="fog" args={['#bfe6ff', 45, 120]} />
       <Sky distance={450000} sunPosition={[8, 14, 6]} inclination={0.45} azimuth={0.25} />
       <hemisphereLight args={['#ffffff', '#ffd9a0', 0.9]} />
       <ambientLight intensity={0.5} />
-      <directionalLight position={[8, 14, 6]} intensity={1.6} color="#fff2d6" />
+      <directionalLight
+        position={[8, 14, 6]}
+        intensity={1.8}
+        color="#fff2d6"
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.04}
+      >
+        <orthographicCamera attach="shadow-camera" args={[-18, 18, 18, -18, 1, 60]} />
+      </directionalLight>
       <Suspense fallback={null}>
         <Arena />
         <PaintDecor />

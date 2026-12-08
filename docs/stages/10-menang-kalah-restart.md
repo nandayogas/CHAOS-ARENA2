@@ -50,3 +50,10 @@ Belum dikerjakan: karakter chibi (Tahap B/C), kastil berwarna dan banner, dindin
 
 ## Tambahan: dinding dan kastil berwarna (Tahap A lanjutan)
 - `Arena.tsx`: fungsi `tintScene` mewarnai material model tanpa mengubah objek lain. Dinding per sisi: utara pink, selatan biru, barat kuning, timur hijau. Kastil latar ungu-keabuan.
+
+## Tambahan: tampilan lebih 3D (Tahap A lanjutan 2)
+- Bayangan aktif (`shadows` di Canvas, `castShadow` pada cahaya matahari). Dinding, peti, karakter, dan kastil menjatuhkan bayangan (`game/render.ts`). Lantai hanya menerima bayangan.
+- Tone mapping ACES agar warna lebih kaya dan tidak terlihat kusam.
+- Kabut dibuat lebih jauh dan lebih tipis, jadi kastil tidak lagi pucat.
+- Lantai diberi warna krem hangat. Warna dinding dibuat lebih terang agar tidak kotor.
+- Percikan cat lebih besar (80 buah) dan tidak terpengaruh tone mapping.
