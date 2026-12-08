@@ -66,3 +66,11 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background
 .error { color: #ffe066; font-weight: 700; font-size: 0.9rem; }
 .select-actions { display: flex; gap: 12px; width: min(360px, 100%); margin-top: 12px; }
 .select-actions .btn { flex: 1; }
+
+/* Tahap 5: arena */
+.arena-hud {
+  position: absolute; z-index: 5; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 12px; right: 12px;
+  display: flex; align-items: center; gap: 12px; pointer-events: none;
+}
+.arena-hud .btn { pointer-events: auto; padding: 10px 14px; font-size: 0.9rem; }
+.hud-note { color: #fff; background: rgba(20, 24, 48, 0.55); padding: 6px 10px; border-radius: 10px; font-size: 0.85rem; }

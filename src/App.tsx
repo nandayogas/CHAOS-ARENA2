@@ -2,10 +2,11 @@ import { useState } from 'react';
 import MenuScene from './components/MenuScene';
 import MainMenu from './components/MainMenu';
 import CharacterSelect, { type Selection } from './components/CharacterSelect';
-import { DEFAULT_CHARACTER_ID, PLAYABLE_CHARACTERS } from './config/characters';
+import GameScene from './components/GameScene';
+import { DEFAULT_CHARACTER_ID } from './config/characters';
 
-// Tahap 4: menu -> character selection -> placeholder gameplay (Tahap 5).
-type Screen = 'menu' | 'select' | 'play-placeholder';
+// Alur: menu -> select -> arena (Tahap 5). Gerak dan tembak menyusul di Tahap 6-7.
+type Screen = 'menu' | 'select' | 'arena';
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('menu');
@@ -22,25 +23,24 @@ export default function App() {
           onBack={() => setScreen('menu')}
           onConfirm={(sel) => {
             setSelection(sel);
-            setScreen('play-placeholder');
+            setScreen('arena');
           }}
         />
       </div>
     );
   }
 
-  if (screen === 'play-placeholder') {
-    const character = PLAYABLE_CHARACTERS.find((c) => c.id === selection.characterId);
+  if (screen === 'arena') {
     return (
-      <main className="placeholder">
-        <h1>CHAOS ARENA</h1>
-        <p>
-          {selection.nickname} memilih {character?.name ?? 'karakter'}.
-        </p>
-        <p>Arena dan pertandingan dibuat di Tahap 5.</p>
-        <button className="btn" onClick={() => setScreen('select')}>GANTI KARAKTER</button>
-        <button className="btn" onClick={() => setScreen('menu')}>MAIN MENU</button>
-      </main>
+      <div className="app">
+        <div className="scene">
+          <GameScene characterId={selection.characterId} />
+        </div>
+        <div className="arena-hud">
+          <button className="btn" onClick={() => setScreen('select')}>KEMBALI</button>
+          <span className="hud-note">Tahap 5: arena. Gerak dan tembak belum aktif.</span>
+        </div>
+      </div>
     );
   }
 
