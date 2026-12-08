@@ -1,8 +1,9 @@
-import { Suspense, useEffect } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
-import { Vector3 } from 'three';
+import { Suspense } from 'react';
+import { Canvas } from '@react-three/fiber';
 import Arena from './Arena';
 import AnimatedModel from './AnimatedModel';
+import FollowCamera from './FollowCamera';
+import Player from './Player';
 import { CHARACTERS } from '../config/assets';
 import { PLAYABLE_CHARACTERS } from '../config/characters';
 import { SPAWN_POINTS } from '../game/arenaLayout';
@@ -15,7 +16,7 @@ const NPC_FILES = [
   CHARACTERS.skeletonRogue,
 ];
 
-// Karakter diam di titik spawn, menghadap pusat arena. Gerak dibuat di Tahap 6 dan 8.
+// NPC masih diam di titik spawn, menghadap pusat. Gerak dibuat di Tahap 8.
 function Fighter({ spawn, file, anim }: { spawn: [number, number]; file: string; anim: string }) {
   const tile = useTileSize();
   const [sx, sz] = spawn;
@@ -25,23 +26,6 @@ function Fighter({ spawn, file, anim }: { spawn: [number, number]; file: string;
       <AnimatedModel file={file} anim={anim} rotation={[0, facing, 0]} />
     </group>
   );
-}
-
-// Kamera third-person sementara dari belakang pemain, menghadap ke tengah arena.
-function IntroCamera() {
-  const tile = useTileSize();
-  const { camera } = useThree();
-
-  useEffect(() => {
-    const [px, pz] = SPAWN_POINTS[0];
-    const player = new Vector3(px * tile, 0, pz * tile);
-    const dir = new Vector3(-player.x, 0, -player.z).normalize();
-    const up = new Vector3(0, tile * 2.2, 0);
-    camera.position.copy(player).addScaledVector(dir, -tile * 4).add(up);
-    camera.lookAt(player.clone().addScaledVector(dir, tile * 4).add(new Vector3(0, tile * 0.8, 0)));
-  }, [camera, tile]);
-
-  return null;
 }
 
 export default function GameScene({ characterId }: { characterId: string }) {
@@ -56,15 +40,13 @@ export default function GameScene({ characterId }: { characterId: string }) {
       <Suspense fallback={null}>
         <Arena />
         {SPAWN_POINTS.map((spawn, i) =>
-          i === 0 ? (
-            <Fighter key="player" spawn={spawn} file={playerFile} anim="Idle" />
-          ) : (
+          i === 0 ? null : (
             <Fighter key={`npc_${i}`} spawn={spawn} file={NPC_FILES[(i - 1) % NPC_FILES.length]} anim="Idle_Combat" />
           ),
         )}
-        <IntroCamera />
+        <Player file={playerFile} />
+        <FollowCamera />
       </Suspense>
     </Canvas>
   );
 }
-

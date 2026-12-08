@@ -3,9 +3,10 @@ import MenuScene from './components/MenuScene';
 import MainMenu from './components/MainMenu';
 import CharacterSelect, { type Selection } from './components/CharacterSelect';
 import GameScene from './components/GameScene';
+import Controls from './components/Controls';
 import { DEFAULT_CHARACTER_ID } from './config/characters';
 
-// Alur: menu -> select -> arena (Tahap 5). Gerak dan tembak menyusul di Tahap 6-7.
+// Alur: menu -> select -> arena. Tahap 6: pemain bergerak dan kamera aktif. Tembak menyusul di Tahap 7.
 type Screen = 'menu' | 'select' | 'arena';
 
 export default function App() {
@@ -36,10 +37,7 @@ export default function App() {
         <div className="scene">
           <GameScene characterId={selection.characterId} />
         </div>
-        <div className="arena-hud">
-          <button className="btn" onClick={() => setScreen('select')}>KEMBALI</button>
-          <span className="hud-note">Tahap 5: arena. Gerak dan tembak belum aktif.</span>
-        </div>
+        <Controls onBack={() => setScreen('select')} />
       </div>
     );
   }
