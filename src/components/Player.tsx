@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
-import type { Group } from 'three';
+import type { Group, Object3D } from 'three';
 import AnimatedModel from './AnimatedModel';
 import Blaster from './Blaster';
 import { asset } from '../config/assets';
@@ -18,6 +18,15 @@ const JUMP_SPEED = 7; // tile per detik
 const GRAVITY = 18; // tile per detik kuadrat
 const RADIUS = 0.28; // radius tabrakan pemain, dalam tile
 
+// Cari tulang tangan kanan di model karakter (nama umum: handslotr, hand_r, right hand).
+function findHand(root: Object3D): Object3D | null {
+  let found: Object3D | null = null;
+  root.traverse((o) => {
+    if (!found && /handslot\.?r\b|hand[_.]?r\b|right.?hand/i.test(o.name)) found = o;
+  });
+  return found;
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
 // Pemain: gerak relatif kamera, lari, lompat, dan tabrakan dengan kotak arena.
@@ -25,6 +34,7 @@ export default function Player({ file }: { file: string }) {
   const tile = useTileSize();
   const gltf = useGLTF(asset(file));
   const height = useMemo(() => sizeOf(gltf.scene).y || tile * 2, [gltf.scene, tile]);
+  const hand = useMemo(() => findHand(gltf.scene), [gltf.scene]);
 
   const root = useRef<Group>(null);
   const vy = useRef(0);
@@ -116,7 +126,7 @@ export default function Player({ file }: { file: string }) {
   return (
     <group ref={root} position={initPos} rotation={initRot}>
       <AnimatedModel file={file} anim={anim} />
-      <Blaster height={height} />
+      <Blaster bone={hand} height={height} />
     </group>
   );
 }

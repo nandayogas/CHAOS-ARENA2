@@ -1,14 +1,19 @@
 import { useMemo } from 'react';
+import { createPortal } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
+import type { Object3D } from 'three';
 import { asset } from '../config/assets';
 import { sizeOf } from '../game/tile';
 
 const BLASTER_FILE = 'weapons_and_tools/blaster_paint.glb';
 
-// Senjata dipasang di sisi kanan tubuh, dengan offset dari tinggi karakter.
-// Belum memakai tulang tangan, jadi posisinya perlu dicek di layar.
-// Node Muzzle_Point dipakai sebagai titik keluar peluru di Tahap 7.
-export default function Blaster({ height }: { height: number }) {
+// Penyesuaian posisi senjata di tangan. Nilai ini perkiraan dan perlu dicek di HP.
+const HAND_OFFSET: [number, number, number] = [0, 0, 0];
+const HAND_ROT: [number, number, number] = [0, 0, 0];
+
+// Senjata menempel ke tulang tangan kanan (bone). Jika tulang tidak ketemu,
+// senjata dipasang di offset dari tinggi karakter.
+export default function Blaster({ bone, height }: { bone: Object3D | null; height: number }) {
   const gltf = useGLTF(asset(BLASTER_FILE));
   const scene = useMemo(() => gltf.scene.clone(), [gltf.scene]);
   const scale = useMemo(() => {
@@ -17,9 +22,12 @@ export default function Blaster({ height }: { height: number }) {
     return (height * 0.3) / longest;
   }, [gltf.scene, height]);
 
-  return (
-    <group position={[height * 0.22, height * 0.5, height * 0.15]}>
+  const gun = (
+    <group position={HAND_OFFSET} rotation={HAND_ROT}>
       <primitive object={scene} scale={scale} />
     </group>
   );
+
+  if (bone) return createPortal(gun, bone);
+  return <group position={[height * 0.22, height * 0.5, height * 0.15]}>{gun}</group>;
 }

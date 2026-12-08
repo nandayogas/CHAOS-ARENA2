@@ -7,7 +7,7 @@ export const controls = {
   sprintBtn: false, // tombol LARI di layar
   jumpQueued: false, // diset saat lompat ditekan, dikonsumsi pemain
   yaw: 0, // arah kamera di bidang XZ
-  pitch: 0.4, // sudut kamera naik-turun (radian)
+  pitch: 0.22, // sudut kamera naik-turun (radian)
 };
 
 // Posisi pemain dalam unit dunia, diperbarui setiap frame oleh Player.
